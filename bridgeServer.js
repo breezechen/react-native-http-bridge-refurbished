@@ -6,11 +6,36 @@ class Request {
   constructor(rawRequest) {
     this.requestId = rawRequest.requestId;
     this.postData = rawRequest.postData;
+    this.getData = rawRequest.getData;
+    this.headers = rawRequest.headers || {};
     this.type = rawRequest.type;
     this.url = rawRequest.url;
   }
   get data() {
     return JSON.parse(this.postData);
+  }
+  get urlData() {
+    return this.getData;
+  }
+  /**
+   * Get a header value (case-insensitive)
+   * @param {string} name - Header name
+   * @returns {string|undefined} Header value or undefined if not found
+   */
+  getHeader(name) {
+    if (!this.headers || !name) return undefined;
+    // Try exact match first
+    if (this.headers[name] !== undefined) return this.headers[name];
+    // Try lowercase (NanoHTTPD sends lowercase headers)
+    const lowerName = name.toLowerCase();
+    if (this.headers[lowerName] !== undefined) return this.headers[lowerName];
+    // Search case-insensitively
+    for (const key of Object.keys(this.headers)) {
+      if (key.toLowerCase() === lowerName) {
+        return this.headers[key];
+      }
+    }
+    return undefined;
   }
 }
 class Response {
