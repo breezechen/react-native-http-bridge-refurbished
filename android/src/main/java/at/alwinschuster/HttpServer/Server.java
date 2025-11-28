@@ -71,8 +71,16 @@ public class Server extends NanoHTTPD {
         request.putString("type", method.name());
         request.putString("requestId", requestId);
 
+        // Query parameters
         request.putMap("getData", MapUtil.toWritableMap((Map<String,Object>) (Map)session.getParms()));
 
+        // HTTP Headers
+        Map<String, String> headers = session.getHeaders();
+        if (headers != null && !headers.isEmpty()) {
+            request.putMap("headers", MapUtil.toWritableMap((Map<String,Object>) (Map)headers));
+        }
+
+        // POST body
         Map<String, String> files = new HashMap<>();
         session.parseBody(files);
         if (files.size() > 0) {

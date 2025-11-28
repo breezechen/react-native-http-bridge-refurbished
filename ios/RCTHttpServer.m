@@ -48,25 +48,43 @@ RCT_EXPORT_MODULE();
              [self->_completionBlocks setObject:completionBlock forKey:requestId];
          }
 
+        // Extract query parameters from URL
+        NSMutableDictionary *getData = [[NSMutableDictionary alloc] init];
+        NSURLComponents *urlComponents = [NSURLComponents componentsWithURL:request.URL resolvingAgainstBaseURL:NO];
+        for (NSURLQueryItem *queryItem in urlComponents.queryItems) {
+            if (queryItem.value != nil) {
+                [getData setObject:queryItem.value forKey:queryItem.name];
+            }
+        }
+
+        // Extract HTTP headers
+        NSDictionary *headers = request.headers ?: @{};
+
         @try {
             if ([GCDWebServerTruncateHeaderValue(request.contentType) isEqualToString:@"application/json"]) {
                 GCDWebServerDataRequest* dataRequest = (GCDWebServerDataRequest*)request;
                 [self sendEventWithName:@"httpServerResponseReceived"
                                                              body:@{@"requestId": requestId,
                                                                     @"postData": dataRequest.jsonObject,
+                                                                    @"getData": getData,
+                                                                    @"headers": headers,
                                                                     @"type": type,
-                                                                    @"url": request.URL.relativeString}];
+                                                                    @"url": request.URL.path}];
             } else {
                 [self sendEventWithName:@"httpServerResponseReceived"
                                                              body:@{@"requestId": requestId,
+                                                                    @"getData": getData,
+                                                                    @"headers": headers,
                                                                     @"type": type,
-                                                                    @"url": request.URL.relativeString}];
+                                                                    @"url": request.URL.path}];
             }
         } @catch (NSException *exception) {
             [self sendEventWithName:@"httpServerResponseReceived"
                                                          body:@{@"requestId": requestId,
+                                                                @"getData": getData,
+                                                                @"headers": headers,
                                                                 @"type": type,
-                                                                @"url": request.URL.relativeString}];
+                                                                @"url": request.URL.path}];
         }
     }];
 }

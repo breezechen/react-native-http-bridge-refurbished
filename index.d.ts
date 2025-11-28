@@ -5,6 +5,8 @@ declare module "react-native-http-bridge-refurbished" {
         callback: (request: {
             requestId: string;
             postData?: {};
+            getData?: Record<string, string>;
+            headers?: Record<string, string>;
             type: string;
             url: string;
         }) => void
@@ -22,6 +24,8 @@ declare module "react-native-http-bridge-refurbished" {
     export type RawRequest = {
         requestId: string;
         postData?: {};
+        getData?: Record<string, string>;
+        headers?: Record<string, string>;
         type: string;
         url: string;
     };
@@ -29,12 +33,22 @@ declare module "react-native-http-bridge-refurbished" {
     export class Request<T> {
         public readonly requestId: string;
         public readonly postData?: {};
+        public readonly getData?: Record<string, string>;
+        public readonly headers: Record<string, string>;
         public readonly type: string;
         public readonly url: string;
 
         constructor(rawRequest: RawRequest);
 
         public get data();
+        public get urlData(): Record<string, string> | undefined;
+
+        /**
+         * Get a header value (case-insensitive)
+         * @param name - Header name
+         * @returns Header value or undefined if not found
+         */
+        public getHeader(name: string): string | undefined;
     }
 
     export class Response {
