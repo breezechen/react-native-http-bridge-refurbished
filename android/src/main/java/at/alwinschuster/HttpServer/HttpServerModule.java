@@ -53,6 +53,13 @@ public class HttpServerModule extends ReactContextBaseJavaModule implements Life
     }
 
     @ReactMethod
+    public void respondBinary(String requestId, int code, String type, String base64Body) {
+        if (server != null) {
+            server.respondBinary(requestId, code, type, base64Body);
+        }
+    }
+
+    @ReactMethod
     public void addListener(String eventName) {
         // Set up any upstream listeners or background tasks as necessary
     }

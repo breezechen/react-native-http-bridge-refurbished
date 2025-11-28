@@ -7,9 +7,11 @@ import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
 
+import java.io.ByteArrayInputStream;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Random;
+import android.util.Base64;
 
 import androidx.annotation.Nullable;
 import android.util.Log;
@@ -61,6 +63,21 @@ public class Server extends NanoHTTPD {
 
     public void respond(String requestId, int code, String type, String body) {
         responses.put(requestId, newFixedLengthResponse(Status.lookup(code), type, body));
+    }
+
+    /**
+     * Respond with binary data (base64-encoded)
+     * This avoids UTF-8 encoding issues when sending raw bytes
+     */
+    public void respondBinary(String requestId, int code, String type, String base64Body) {
+        try {
+            byte[] data = Base64.decode(base64Body, Base64.DEFAULT);
+            ByteArrayInputStream stream = new ByteArrayInputStream(data);
+            responses.put(requestId, newFixedLengthResponse(Status.lookup(code), type, stream, data.length));
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to decode base64 body: " + e.getMessage());
+            responses.put(requestId, newFixedLengthResponse(Status.INTERNAL_ERROR, MIME_PLAINTEXT, "Failed to decode binary data"));
+        }
     }
 
     private WritableMap fillRequestMap(IHTTPSession session, String requestId) throws Exception {

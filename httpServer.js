@@ -19,5 +19,11 @@ module.exports = {
         ServerEventEmitter.removeAllListeners('httpServerResponseReceived');
     },
 
-    respond: (requestId, code, type, body) => Server.respond(requestId, code, type, body)
+    respond: (requestId, code, type, body) => Server.respond(requestId, code, type, body),
+
+    /**
+     * Send binary response with base64-encoded body
+     * This avoids UTF-8 encoding issues when sending raw bytes
+     */
+    respondBinary: (requestId, code, type, base64Body) => Server.respondBinary(requestId, code, type, base64Body)
 }

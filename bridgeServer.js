@@ -52,6 +52,22 @@ class Response {
     httpServer.respond(this.requestId, code, type, body);
     this.closed = true;
   }
+
+  /**
+   * Send binary data as response
+   * @param {number} code - HTTP status code
+   * @param {string} type - Content type (e.g., 'application/octet-stream')
+   * @param {string} base64Body - Base64-encoded binary data
+   */
+  sendBinary(code, type, base64Body) {
+    if (this.closed) {
+      throw new Error('Response already sent');
+    }
+
+    httpServer.respondBinary(this.requestId, code, type, base64Body);
+    this.closed = true;
+  }
+
   json(obj, code = 200) {
     this.send(code, 'application/json', JSON.stringify(obj));
   }

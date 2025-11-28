@@ -59,6 +59,14 @@ declare module "react-native-http-bridge-refurbished" {
 
         public send(code: number, type: string, body: string);
 
+        /**
+         * Send binary data as response
+         * @param code - HTTP status code
+         * @param type - Content type (e.g., 'application/octet-stream')
+         * @param base64Body - Base64-encoded binary data
+         */
+        public sendBinary(code: number, type: string, base64Body: string);
+
         public json(obj: object, code?: number);
 
         public html(html: string, code?: number);

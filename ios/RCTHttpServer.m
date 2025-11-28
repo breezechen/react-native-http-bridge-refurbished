@@ -136,4 +136,25 @@ RCT_EXPORT_METHOD(respond: (NSString *) requestId
         completionBlock(requestResponse);
 }
 
+RCT_EXPORT_METHOD(respondBinary: (NSString *) requestId
+                  code: (NSInteger) code
+                  type: (NSString *) type
+                  base64Body: (NSString *) base64Body)
+{
+    NSData* data = [[NSData alloc] initWithBase64EncodedString:base64Body options:0];
+    if (data == nil) {
+        RCTLogError(@"Failed to decode base64 body");
+        data = [@"Failed to decode binary data" dataUsingEncoding:NSUTF8StringEncoding];
+    }
+    GCDWebServerDataResponse* requestResponse = [[GCDWebServerDataResponse alloc] initWithData:data contentType:type];
+    requestResponse.statusCode = code;
+
+    GCDWebServerCompletionBlock completionBlock = nil;
+    @synchronized (self) {
+        completionBlock = [_completionBlocks objectForKey:requestId];
+        [_completionBlocks removeObjectForKey:requestId];
+    }
+        completionBlock(requestResponse);
+}
+
 @end
